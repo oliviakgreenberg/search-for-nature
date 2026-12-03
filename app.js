@@ -27,11 +27,14 @@
     return img;
   });
 
-  const drive = $('#drive'), titleBlock = $('.title-block'), dot = $('.route-dot'), dash = $('.dash');
+  const drive = $('#drive'), stage = $('.stage'), titleBlock = $('.title-block'), dot = $('.route-dot'), dash = $('.dash');
+  const route = $('.route-line'), endCard = $('#end-card');
   const dDay = $('#d-day'), dTime = $('#d-time'), dTemp = $('#d-temp'), dLoc = $('#d-loc'), dNote = $('#d-note');
   const START = 0.04, LEN = 0.9;
   const pOf = i => START + (i + 0.5) / N * LEN;
-  let lastP = 0, vel = 0, cur = -1, typeTimer = null;
+  let target = 0, p = 0, lastP = 0, vel = 0, cur = -1, typeTimer = null;
+  const clamp01 = v => Math.min(1, Math.max(0, v));
+  const spanPx = () => 15000 * (innerHeight / 900);
 
   function typeNote(text) {
     clearInterval(typeTimer);
@@ -44,23 +47,81 @@
   }
 
   function setDash(i, arrived) {
-    const p = order[i];
-    dash.style.setProperty('--dash-acc', p.place === 'street' ? '#4f4f51' : '#4f5446');
-    dDay.textContent = titleCase(p.day);
-    dTime.textContent = p.time;
-    dTemp.textContent = p.temp;
-    dLoc.textContent = titleCase(p.loc).replace('Regional Park', 'Regional Park');
-    typeNote(arrived ? 'Trailhead parking lot. Everything spills out.' : (i % 2 ? p.cap : p.note));
+    const ph = order[i];
+    dash.style.setProperty('--dash-acc', ph.place === 'street' ? '#4f4f51' : '#4f5446');
+    dDay.textContent = titleCase(ph.day);
+    dTime.textContent = ph.time;
+    dTemp.textContent = ph.temp;
+    dLoc.textContent = titleCase(ph.loc);
+    typeNote(arrived ? 'Trailhead parking lot. The road ends here.' : (i % 2 ? ph.cap : ph.note));
   }
 
+  const goTable = () => $('#table').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  $('#to-table').onclick = goTable;
+  $('#skip').onclick = goTable;
+
+  // ---- input: sideways swipe, wheel, drag, keys, timeline ----
+  const atTop = () => window.scrollY < 4;
+  let lockUntil = 0;
+  stage.addEventListener('wheel', e => {
+    if (!atTop()) return;                         // page is scrolled into the table: behave normally
+    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if (d > 0 && target >= 1) {                   // past the end: guide down to the table
+      e.preventDefault();
+      if (performance.now() > lockUntil) { lockUntil = performance.now() + 1200; goTable(); }
+      return;
+    }
+    if (d < 0 && target <= 0) return;
+    e.preventDefault();
+    target = clamp01(target + d / spanPx() * 1.1);
+  }, { passive: false });
+
+  let drag = null;
+  stage.addEventListener('pointerdown', e => {
+    if (e.target.closest('.dash, button, a')) return;
+    drag = { x: e.clientX, t: target, id: e.pointerId, moved: false };
+  });
+  stage.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x;
+    if (!drag.moved && Math.abs(dx) > 6) { drag.moved = true; stage.setPointerCapture(e.pointerId); stage.classList.add('grabbing'); }
+    if (drag.moved) target = clamp01(drag.t - dx / spanPx() * 1.6);
+  });
+  const endDrag = () => { drag = null; stage.classList.remove('grabbing'); };
+  stage.addEventListener('pointerup', endDrag);
+  stage.addEventListener('pointercancel', endDrag);
+
+  let scrub = false;
+  const scrubTo = e => {
+    const r = route.getBoundingClientRect();
+    target = clamp01(START + clamp01((e.clientX - r.left) / r.width) * LEN);
+    if ((e.clientX - r.left) / r.width > 0.97) target = 1;
+  };
+  route.addEventListener('pointerdown', e => { scrub = true; route.setPointerCapture(e.pointerId); scrubTo(e); e.preventDefault(); });
+  route.addEventListener('pointermove', e => { if (scrub) scrubTo(e); });
+  route.addEventListener('pointerup', () => { scrub = false; });
+  route.addEventListener('pointercancel', () => { scrub = false; });
+  route.addEventListener('keydown', e => {
+    const step = { ArrowRight: 1, ArrowLeft: -1, PageDown: 8, PageUp: -8 }[e.key];
+    if (step) { e.preventDefault(); target = clamp01(target + step * LEN / N); }
+    if (e.key === 'Home') { e.preventDefault(); target = 0; }
+    if (e.key === 'End') { e.preventDefault(); target = 1; }
+  });
+  addEventListener('keydown', e => {
+    if (!atTop() || !overlayHidden() || document.activeElement === route) return;
+    if (e.key === 'ArrowRight') { target = clamp01(target + LEN / N); }
+    if (e.key === 'ArrowLeft') { target = clamp01(target - LEN / N); }
+  });
+  const overlayHidden = () => $('#overlay').hidden;
+
   function frame() {
-    const r = drive.getBoundingClientRect();
     const vh = innerHeight, vw = innerWidth;
-    if (r.bottom > 0 && r.top < vh) {
-      const total = r.height - vh;
-      const p = Math.min(1, Math.max(0, -r.top / total));
-      const span = 15000 * (vh / 900);
-      vel = vel * 0.82 + Math.abs(p - lastP) * span * 0.18;
+    const r = drive.getBoundingClientRect();
+    p += (target - p) * (reduce ? 1 : 0.14);
+    if (Math.abs(target - p) < 0.00005) p = target;
+    if (r.bottom > 0) {
+      const span = spanPx();
+      vel = vel * 0.8 + Math.abs(p - lastP) * span * 0.2;
       lastP = p;
       for (let i = 0; i < N; i++) {
         const L = laneOf(i);
@@ -77,15 +138,18 @@
           ln.style.transform = `skewX(${(-Math.min(10, vel * SPEED[L] / 12)).toFixed(1)}deg)`;
         });
       }
-      const t = Math.min(1, Math.max(0, (p - 0.3) / 0.3)), sm = t * t * (3 - 2 * t);
+      const t = clamp01((p - 0.3) / 0.3), sm = t * t * (3 - 2 * t);
       const mixc = (a, b) => '#' + a.map((v, k) => Math.round(v + (b[k] - v) * sm).toString(16).padStart(2, '0')).join('');
-      document.body.style.setProperty('--bg', mixc([0xd3, 0xd2, 0xce], [0xc9, 0xcc, 0xba]));
+      stage.style.setProperty('--bg', mixc([0xd3, 0xd2, 0xce], [0xc9, 0xcc, 0xba]));
       dash.style.setProperty('--dot', mixc([0x72, 0x72, 0x74], [0x76, 0x79, 0x65]));
       titleBlock.style.opacity = Math.max(0, 1 - p / 0.035);
       titleBlock.style.pointerEvents = p > 0.03 ? 'none' : '';
-      dot.style.left = (Math.min(1, Math.max(0, (p - START) / LEN)) * 100) + '%';
+      const rp = clamp01((p - START) / LEN);
+      dot.style.left = (rp * 100) + '%';
+      route.setAttribute('aria-valuenow', Math.round(rp * 100));
       const idx = Math.min(N - 1, Math.max(0, Math.round((p - START) / LEN * N - 0.5)));
-      const arrived = p > START + LEN + 0.01;
+      const arrived = p > START + LEN + 0.015;
+      endCard.classList.toggle('on', arrived);
       const key = arrived ? -2 : idx;
       if (key !== cur) { cur = key; setDash(idx, arrived); }
     }

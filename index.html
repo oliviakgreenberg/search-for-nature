@@ -18,7 +18,7 @@
     <div class="title-block">
       <h1 class="typed-title">The search for nature</h1>
       <p class="byline">An art/ethnography by Olivia Greenberg. Twelve hours of fieldwork, 111 photographs, a few miles apart.</p>
-      <p class="hint">Scroll to drive from Chapman Avenue to Santiago Oaks. Go fast or go slow.</p>
+      <p class="hint">Swipe sideways, drag the photos, or scroll to drive from Chapman Avenue to Santiago Oaks. You can also drag the dot on the timeline. Go fast or go slow.</p>
     </div>
     <div class="lanes" aria-hidden="true">
       <div class="lane" data-lane="0"></div>
@@ -28,7 +28,7 @@
     <div class="dash" aria-live="polite">
       <div class="dash-route">
         <span>Chapman &amp; Tustin</span>
-        <span class="route-line"><span class="route-dot"></span></span>
+        <span class="route-line" role="slider" tabindex="0" aria-label="Timeline: drag to drive" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="route-dot"></span></span>
         <span>Santiago Oaks</span>
       </div>
       <dl class="dash-read">
@@ -37,7 +37,14 @@
         <div><dt>Temp</dt><dd id="d-temp">80°F, warm + windy</dd></div>
         <div><dt>Place</dt><dd id="d-loc">Chapman Ave &amp; Tustin Ave</dd></div>
       </dl>
-      <p class="dash-note"><span id="d-note"></span><span class="caret">_</span></p>
+      <div class="dash-foot">
+        <p class="dash-note"><span id="d-note"></span><span class="caret">_</span></p>
+        <button type="button" class="skip" id="skip">Skip to the table</button>
+      </div>
+    </div>
+    <div class="end-card" id="end-card">
+      <p>You made it to Santiago Oaks. Now look at everything together.</p>
+      <button type="button" id="to-table">Go to the table <span class="arrow" aria-hidden="true">&darr;</span></button>
     </div>
   </div>
 </section>
