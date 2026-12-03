@@ -312,7 +312,6 @@
     setTimeout(() => spin.classList.remove('swap'), 720);
   }
   $('#c-flip').onclick = () => card.classList.toggle('flipped');
-  $('#c-pair').onclick = () => swapTo(byId[curId].pair);
   $('#c-deal').onclick = () => swapTo(P[Math.floor(Math.random() * P.length)].id);
   $('#c-close').onclick = closeCard;
   overlay.addEventListener('click', e => { if (e.target === overlay) closeCard(); });
