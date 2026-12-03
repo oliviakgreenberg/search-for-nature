@@ -26,10 +26,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 #drive{position:relative;height:100vh;min-height:600px}
 .stage{position:relative;height:100%;overflow:hidden;background:var(--bg);cursor:grab;touch-action:pan-y;user-select:none}
 .stage.grabbing{cursor:grabbing}
-.title-block{position:absolute;left:clamp(28px,7vw,112px);top:clamp(28px,7vh,84px);z-index:5;max-width:34ch;transition:opacity .4s}
-.typed-title{font-family:var(--stamp);font-size:clamp(40px,min(7.4vw,11vh),116px);line-height:.92;letter-spacing:-.01em;max-width:9ch}
-.byline{margin:1.1em 0 .3em;font-size:17px}
-.hint{margin:0;color:var(--asphalt-dk)}
+.title-block{position:absolute;left:clamp(28px,7vw,112px);top:clamp(28px,7vh,84px);z-index:5;max-width:min(92vw,980px);transition:opacity .4s}
+.typed-title{font-family:var(--stamp);font-size:clamp(52px,min(9vw,14vh),156px);line-height:.95;letter-spacing:-.01em}
+.typed-title span,.table-head h2 span{display:block;white-space:nowrap}
+.byline{margin:1.1em 0 .3em;font-size:17px;max-width:44ch}
+.hint{margin:0;color:var(--asphalt-dk);max-width:44ch}
 .lanes{position:absolute;inset:0}
 .lane{position:absolute;left:0;right:0;height:0;will-change:filter}
 .lane[data-lane="0"]{top:7vh}
@@ -58,7 +59,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 #table{position:relative;height:100vh;min-height:640px;display:flex;flex-direction:column;background:var(--sage-lt)}
 .table-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px 40px;padding:40px clamp(28px,7vw,112px) 24px;border-bottom:1px solid var(--line);background:var(--sage-lt);position:relative;z-index:3}
 .table-head h2{font-family:var(--stamp);font-size:clamp(24px,2.6vw,36px);line-height:1.08}
-.table-intro p{margin:.6em 0 0;max-width:56ch}
+.table-intro p{margin:.9em 0 0;max-width:56ch}
 .toolbar{align-self:end}
 .tags{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:19px}
 .tags button{padding:2px 0;border-bottom:2px solid transparent}
@@ -155,3 +156,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .end-card .arrow{display:inline-block;margin-left:6px;animation:nudge 1.4s ease-in-out infinite}
 @keyframes nudge{50%{transform:translateY(4px)}}
 @media (prefers-reduced-motion:reduce){.end-card .arrow{animation:none}}
+
+p,li,dd{text-wrap:pretty}
+h1,h2,h3,.end-card p{text-wrap:balance}
+@media (max-width:560px){.typed-title span,.table-head h2 span{white-space:normal}}
