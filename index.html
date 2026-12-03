@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Search for Nature — Olivia Greenberg</title>
+<meta name="description" content="An art/ethnography project moving between the strip malls of Chapman and Tustin Avenue and Santiago Oaks Regional Park, Orange County.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 1. THE DRIVE -->
+<section id="drive" aria-label="The drive: photographs from Chapman Avenue to Santiago Oaks">
+  <div class="stage">
+    <div class="title-block">
+      <h1 class="typed-title">The search for nature</h1>
+      <p class="byline">An art/ethnography by Olivia Greenberg. Twelve hours of fieldwork, 111 photographs, a few miles apart.</p>
+      <p class="hint">Scroll to drive from Chapman Avenue to Santiago Oaks. Go fast or go slow.</p>
+    </div>
+    <div class="lanes" aria-hidden="true">
+      <div class="lane" data-lane="0"></div>
+      <div class="lane" data-lane="1"></div>
+      <div class="lane" data-lane="2"></div>
+    </div>
+    <div class="dash" aria-live="polite">
+      <div class="dash-route">
+        <span>Chapman &amp; Tustin</span>
+        <span class="route-line"><span class="route-dot"></span></span>
+        <span>Santiago Oaks</span>
+      </div>
+      <dl class="dash-read">
+        <div><dt>Date</dt><dd id="d-day">Fri Nov 06 2026</dd></div>
+        <div><dt>Time</dt><dd id="d-time">2:44 PM</dd></div>
+        <div><dt>Temp</dt><dd id="d-temp">80°F, warm + windy</dd></div>
+        <div><dt>Place</dt><dd id="d-loc">Chapman Ave &amp; Tustin Ave</dd></div>
+      </dl>
+      <p class="dash-note"><span id="d-note"></span><span class="caret">_</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- 2. THE TABLE -->
+<section id="table" aria-label="The table: explore and sort all photographs">
+  <header class="table-head">
+    <div class="table-intro">
+      <h2>Trailhead parking lot. Everything spills out.</h2>
+      <p>These are all 111 prints. Drag the table to look around. Pick a word to pull matching photos from both places into one pile. Click any print to turn it over.</p>
+    </div>
+    <div class="toolbar" role="toolbar" aria-label="Sort the prints">
+      <div class="tags" id="tags"></div>
+      <div class="actions">
+        <button type="button" id="by-place">Split by place</button>
+        <button type="button" id="shuffle">Shuffle</button>
+      </div>
+      <p class="count" id="count" aria-live="polite"></p>
+    </div>
+  </header>
+  <div class="surface" id="surface" tabindex="0" aria-label="Table of prints. Drag to pan.">
+    <div class="world" id="world"></div>
+  </div>
+</section>
+
+<!-- 3. ABOUT -->
+<section id="about">
+  <div class="about-cols">
+    <div>
+      <h2>About this project</h2>
+      <p>Most of suburban Orange County happens in places like Chapman Avenue: gas stations, parking lots, taquerias, barbershops. Parks like Santiago Oaks, which connects to Weir Canyon, are where people go to get away from all that.</p>
+      <p>I spent four hours on Chapman and Tustin and eight hours on the trails, taking notes and photographs. I expected two opposites. What I found was two places organized in the same ways, with paths, signs, fences and parking lots, that differ mostly in how strangers treat each other. On the street no one said hi. On the trail everyone did.</p>
+      <p>The prints are also on the table at the exhibition. Sort them yourself into street, park or both, and see which pile grows.</p>
+    </div>
+    <div>
+      <h2>Fieldwork log</h2>
+      <ul class="log">
+        <li><b>Fri Nov 6</b> Chapman Ave &amp; Tustin Ave. 80°F, warm and windy. 4 hours.</li>
+        <li><b>Sun Nov 8</b> Santiago Oaks Regional Park. 75–80°F. 4 hours.</li>
+        <li><b>Sun Nov 15</b> Santiago Oaks Regional Park. 75°F, sunny, river flooded. 4 hours.</li>
+      </ul>
+      <h2>Reading</h2>
+      <ul class="log">
+        <li>Marc Augé on the non-place, via Scott McLaughlan, TheCollector (2025)</li>
+        <li>William Cronon, "The Trouble with Wilderness" (1995)</li>
+        <li>Timothy Mitchell, "Orientalism and the Exhibitionary Order" (2004)</li>
+      </ul>
+      <p class="credit">Olivia Greenberg. Art/Ethnography, Chapman University, Fall 2026. Photographed on a Canon R10.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CARD -->
+<div class="overlay" id="overlay" hidden>
+  <div class="card-wrap" role="dialog" aria-modal="true" aria-labelledby="c-no">
+    <div class="spin" id="spin"><div class="card" id="card">
+      <div class="face front"><img id="c-img" alt=""></div>
+      <div class="face back">
+        <p class="c-stamp" id="c-place"></p>
+        <h3 id="c-no"></h3>
+        <dl class="c-fields">
+          <div><dt>Date</dt><dd id="c-day"></dd></div>
+          <div><dt>Time</dt><dd id="c-time"></dd></div>
+          <div><dt>Temp</dt><dd id="c-temp"></dd></div>
+          <div><dt>Place</dt><dd id="c-loc"></dd></div>
+          <div><dt>Filed under</dt><dd id="c-tags"></dd></div>
+        </dl>
+        <p class="c-cap" id="c-cap"></p>
+        <p class="c-note">Note: <span id="c-note"></span></p>
+      </div>
+    </div></div>
+    <div class="card-actions">
+      <button type="button" id="c-flip">Turn over</button>
+      <button type="button" id="c-pair">Show its match</button>
+      <button type="button" id="c-deal">Deal another</button>
+      <button type="button" id="c-close">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
